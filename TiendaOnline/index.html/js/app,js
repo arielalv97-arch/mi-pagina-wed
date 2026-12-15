@@ -1,0 +1,61 @@
+const producto = { id: 1, nombre: "Cepillo", precio: 99 };
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+function guardar() {
+    localStorage.setItem("carrito", JSON.stringify(carrito));
+}
+
+function mostrar() {
+    const lista = document.getElementById("listaCarrito");
+    lista.innerHTML = "";
+    let total = 0;
+    let cantidad = 0;
+
+    carrito.forEach(item => {
+        total += item.precio * item.cantidad;
+        cantidad += item.cantidad;
+        const li = document.createElement("li");
+        li.innerHTML = `${item.nombre} x${item.cantidad} - $${item.precio * item.cantidad}
+            <button data-id="${item.id}">Quitar</button>`;
+        lista.appendChild(li);
+    });
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("contador").textContent = cantidad;
+}
+
+document.getElementById("agregarCarrito").addEventListener("click", () => {
+    const existe = carrito.find(i => i.id === producto.id);
+    if (existe) {
+        existe.cantidad++;
+    } else {
+        carrito.push({ ...producto, cantidad: 1 });
+    }
+    guardar();
+    mostrar();
+});
+
+document.getElementById("listaCarrito").addEventListener("click", (e) => {
+    const id = Number(e.target.dataset.id);
+    if (!id) return;
+    carrito = carrito.filter(i => i.id !== id);
+    guardar();
+    mostrar();
+});
+
+document.getElementById("vaciar").addEventListener("click", () => {
+    carrito = [];
+    guardar();
+    mostrar();
+});
+
+document.getElementById("favorito").addEventListener("click", (e) => {
+    e.target.textContent = "♥️ En favoritos";
+});
+
+document.getElementById("compartir").addEventListener("click", () => {
+    navigator.clipboard.writeText(location.href);
+    alert("Enlace copiado");
+});
+
+mostrar();
